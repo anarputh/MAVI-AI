@@ -1,0 +1,24 @@
+
+I've uploaded my full Claude data export (ZIP of JSON conversation files, including project chats). I want you to reconstruct a comprehensive memory profile of me by mining this entire export — not a sample.
+
+Process:
+1. Unzip and inventory the files first (use code execution) — tell me how many conversations there are and the date range, so we both know the scope before you start.
+2. Parse and read through every conversation programmatically (via code execution), not just the ones that look interesting from titles — batch through them systematically since there are too many to eyeball individually.
+3. As you go, build up structured notes per project/theme/person rather than holding everything in working memory at once, so nothing gets dropped if the file set is large.
+4. For each finding, note whether it came from something I stated directly vs. something you (the assistant) suggested or drafted — only my own statements, decisions, and facts count as "mine."
+
+Output format — organize as:
+
+## Profile
+## Areas (ongoing projects/work threads) — organize by project, and note which Claude project (if any) each came from
+## People
+## Topics / Preferences
+## Uncategorized / low-confidence
+
+Rules:
+- Only include things I actually said or decided.
+- Skip anything sensitive: health, financial specifics, political/religious views, family member names, personal contact details.
+- Be exhaustive rather than concise.
+- Cite roughly which conversation/timeframe/project each major fact came from.
+
+Take as much time and as many processing passes as needed to cover the whole export — don't sample and generalize.

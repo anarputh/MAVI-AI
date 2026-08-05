@@ -7,6 +7,42 @@ database. None of it depends on a specific person's Notion workspace — every
 page/database is found by exact-title search, not a hardcoded ID, so it's
 safe to install as-is.
 
+## Flow
+
+```mermaid
+flowchart TD
+    Z[Scheduled task runs] --> R["Resolve 'MAVI team notes' root\nby exact-title search\n(notion-notes-structure creates\nit + everything below if missing)"]
+    R --> A[Pull today's meetings\nGranola + Zoom transcripts + notes]
+    A --> B[Normalize into\ntranscript + notes package]
+    B --> C{Classify meeting}
+    C -->|"EC | prefix / diligence-depth\n3rd party call"| D[Expert call]
+    C -->|"MTG | prefix / founder,\nexec, operational"| E[Company meeting]
+    C -->|"INT | prefix / 'Team meeting' /\ninternal-only"| F[Internal team meeting]
+    C -->|Company-relevant,\ndoesn't fit above| G[Misc]
+    C -->|Ambiguous| H[Flag for manual review]
+
+    B --> I["Archive raw transcript + notes\nto Raw Meeting Notes Log\n(under the root)"]
+
+    C --> J{Company hub exists?\nfuzzy match under Companies}
+    J -->|New company| K[notion-notes-structure creates\nnew hub from template]
+    J -->|Matched| L[Proceed with hub]
+    K --> L
+
+    D --> M[expert-call-synthesis]
+    E --> N[company-meeting-synthesis]
+    F --> O[team-meeting-synthesis]
+    G --> P[misc-meeting-synthesis]
+
+    M --> Q[File card on company's\nExpert Calls page + contradiction table]
+    N --> S[File note on company's\nMeeting Notes page]
+    O --> T[File note on\nInternal Team Meetings page]
+    O --> U[Pass-tracking:\nlog to Passed Companies DB]
+    P --> V[File note on company's\nOther Notes page]
+
+    W["/notionmavi command\n(on-demand, separate from scheduled task)"] -.reads same root.-> R
+    X["pass-patterns-synthesis\n(on-demand only)"] -.reads Passed Companies DB.-> U
+```
+
 ## The one thing every installer needs to know: "MAVI team notes"
 
 Everything this system manages lives under a single page titled exactly

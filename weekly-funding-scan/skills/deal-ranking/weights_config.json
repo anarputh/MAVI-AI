@@ -1,0 +1,246 @@
+{
+  "spec_name": "Lean Ranking Algorithm",
+  "_readme": "This file is the single source of truth for all tunable numbers in the deal-ranking skill. Just edit the values directly (ask Claude to do it for you in plain English, e.g. \"change the Commercial Quality weight to 30\"). The stage-conditional rows (unfunded_seed, series_a) under stage_conditional_commercial_quality_weight are DERIVED automatically from series_b_plus_baseline_weights and redistribution_ratio below -- you only need to edit the series_b_plus baseline and/or the ratio, and the skill recomputes the earlier-stage weights itself. After any edit, run validate_weights.py to sanity-check nothing broke (optional but recommended) -- it just checks the math still adds up, nothing more.",
+  "component_weights": {
+    "_description": "Series B+ is the baseline. Commercial Quality's weight is stage-conditional; the other six are fixed at every stage.",
+    "series_b_plus_baseline_weights": {
+      "commercial_quality": 27.0,
+      "momentum_and_stage_velocity": 22.0,
+      "external_validation": 18.0,
+      "entry_and_return_attractiveness": 13.0,
+      "sector_mandate_fit_general": 5.0,
+      "ai_software_priority": 10.0,
+      "strategic_technology_fit": 5.0
+    },
+    "fixed_across_all_stages": [
+      "entry_and_return_attractiveness",
+      "sector_mandate_fit_general",
+      "ai_software_priority"
+    ],
+    "stage_conditional_commercial_quality_weight": {
+      "_description": "Commercial Quality's weight by stage. Series B+ must always equal series_b_plus_baseline_weights.commercial_quality above \u2014 keep these in sync manually if you ever change one.",
+      "unfunded_seed": 7.0,
+      "series_a": 17.5,
+      "series_b_plus": 27.0
+    },
+    "redistribution_ratio": {
+      "_description": "How Commercial Quality's freed weight (27 minus its stage weight) is redistributed across the three sector-blind components. Ratio is proportional to their Series B+ baseline weights (22:18:5 by default). Momentum_weight = baseline + FreedWeight * (this_ratio / sum_of_ratios), same pattern for the other two.",
+      "momentum_and_stage_velocity": 22,
+      "external_validation": 18,
+      "strategic_technology_fit": 5
+    }
+  },
+  "stage_age_benchmarks": {
+    "_description": "Typical years-from-founding range per stage, used by Momentum & Stage Velocity's Stage Velocity Score.",
+    "unfunded": {
+      "min_years": 0,
+      "max_years": 1
+    },
+    "seed": {
+      "min_years": 1,
+      "max_years": 2
+    },
+    "series_a": {
+      "min_years": 2,
+      "max_years": 4
+    },
+    "series_b": {
+      "min_years": 3,
+      "max_years": 6
+    },
+    "series_c": {
+      "min_years": 5,
+      "max_years": 8
+    },
+    "series_d_plus": {
+      "min_years": 7,
+      "max_years": null
+    },
+    "unknown_funding_raised": {
+      "min_years": 2,
+      "max_years": 6,
+      "_note": "neutral default"
+    },
+    "stage_velocity_scores": {
+      "in_range": 100,
+      "within_extended_range_pct": 50,
+      "extended_range_multiplier": 1.5,
+      "out_of_range_or_missing": 20
+    },
+    "momentum_formula_weights": {
+      "stage_velocity_score": 0.6,
+      "round_size_score": 0.4
+    }
+  },
+  "investor_tier_scores": {
+    "_description": "External Validation reads the lead investor's tier. Match the lead investor's name (case-insensitive, ignore legal suffixes) against the named lists below. If the lead investor is not found in tier_1, tier_2, or tier_3_named_examples, DEFAULT TO unlisted_undisclosed (the lowest score) -- do not guess a middle tier for an unrecognized name. Edit the named lists directly to add/move/remove investors as your view of the market changes.",
+    "tier_1": {
+      "score": 100,
+      "investors": ["Sequoia Capital", "Peak XV", "Accel", "Tiger Global", "Lightspeed Venture Partners", "SoftBank", "General Catalyst", "Bessemer Venture Partners", "Insight Partners", "Temasek", "Y Combinator"]
+    },
+    "tier_2": {
+      "score": 65,
+      "investors": ["Matrix Partners", "Elevation Capital", "Nexus Venture Partners", "Kalaari Capital", "Blume Ventures", "Fireside Ventures", "DSG Consumer Partners", "WestBridge Capital", "3one4 Capital", "A91 Partners", "Chiratae Ventures", "Norwest Venture Partners", "Stellaris Venture Partners", "Prosus Ventures", "Jungle Ventures", "Z47"]
+    },
+    "tier_3_named_examples": {
+      "score": 35,
+      "_description": "Illustrative named funds confirmed Tier 3. This list is NOT exhaustive -- it exists only to show what a Tier 3 fund looks like. An investor NOT on this list is NOT automatically Tier 3: if a lead investor isn't found on tier_1, tier_2, or this list, use unlisted_undisclosed (15), not 35. Add a fund here explicitly once you've deliberately decided it belongs in Tier 3.",
+      "investors": ["Better Capital", "Beenext", "Lightrock India", "Speciale Invest", "RTP Global", "Ribbit Capital"]
+    },
+    "unlisted_undisclosed": {
+      "score": 15,
+      "_description": "Default bucket for: explicitly undisclosed/unknown/blank lead investor, AND any named investor not found in tier_1, tier_2, or tier_3_named_examples above. When in doubt, this is the bucket -- do not upgrade an unrecognized name to a higher tier."
+    }
+  },
+  "entry_return_attractiveness": {
+    "_description": "13% fixed weight. See component_weights.fixed_across_all_stages.",
+    "return_headroom_ceiling_usd_m": 500,
+    "formula_weights": {
+      "entry_multiple_inverse_percentile": 0.333,
+      "capital_efficiency_percentile": 0.333,
+      "return_headroom": 0.334
+    },
+    "all_three_inputs_missing_default": 30
+  },
+  "sector_mandate_fit": {
+    "_description": "5% fixed weight.",
+    "base_scores": {
+      "ai_and_software": 100,
+      "consumer_ai": 95,
+      "deep_tech": 85,
+      "technology_platforms": 70,
+      "consumer_discretionary": 55,
+      "other": 30
+    }
+  },
+  "ai_software_priority": {
+    "_description": "10% fixed weight. Evaluated top to bottom, first match wins.",
+    "rules": [
+      {
+        "condition": "sector == 'AI and Software'",
+        "score": 100
+      },
+      {
+        "condition": "sector == 'Consumer AI'",
+        "score": 95
+      },
+      {
+        "condition": "sub_sector contains AI/SaaS/ML/Software",
+        "score": 85
+      },
+      {
+        "condition": "sector == 'Deep Tech' AND ai_software_signal_present",
+        "score": 65
+      },
+      {
+        "condition": "sector == 'Technology Platforms' AND no_ai_software_subsignal",
+        "score": 45
+      },
+      {
+        "condition": "no_signal_found",
+        "score": 15
+      }
+    ],
+    "ai_native_bonus": 10,
+    "score_cap": 100
+  },
+  "strategic_technology_fit": {
+    "_description": "Stage-conditional weight (see component_weights). Keyword-driven text score, base 40, clipped to [0,100].",
+    "base_score": 40,
+    "keyword_adjustments": {
+      "proprietary": 15,
+      "patent_or_patented": 15,
+      "novel": 10,
+      "hardware": 10,
+      "foundation_model": 10,
+      "in_house_or_own_model_referenced": {
+        "min": 8,
+        "max": 10
+      },
+      "edge_computing_or_edge_ai": 10,
+      "deep_tech": 10,
+      "defensibility_unique_algo_or_rd_depth": 5,
+      "thin_wrapper_on_others_tech": -10,
+      "commoditized": -8
+    },
+    "clip_min": 0,
+    "clip_max": 100
+  },
+  "multipliers": {
+    "_description": "Applied after the 7 weighted components combine into Base Score. Combined effect is capped at \u00b11 reranked band vs. the unmultiplied Base Score band.",
+    "stage_fit_multiplier": {
+      "unfunded": 0.55,
+      "seed": 0.7,
+      "series_a": 0.95,
+      "series_b": 1.0,
+      "series_c": 1.0,
+      "series_d_plus": 0.9,
+      "funding_raised_unlabeled": 0.85,
+      "unknown": 0.75,
+      "public_or_acquired": 0
+    },
+    "founder_track_record_multiplier": {
+      "serial_founder_prior_exit": 1.15,
+      "repeat_founder_no_exit": 1.05,
+      "first_time_founder_baseline": 1.0,
+      "_note": "deal-ranking skill currently always applies first_time_founder_baseline (1.00) uniformly, since the Serial Founder / Prior Exit signal is not collected upstream. The other two values are retained here for when/if that signal becomes available."
+    },
+    "combined_multiplier_band_cap": 1
+  },
+  "hard_exclusion": {
+    "_description": "Bypasses percentile ranking entirely -> Final Rank 11 / Band 7.",
+    "excluded_funding_stages": [
+      "Public",
+      "Acquired"
+    ],
+    "last_round_valuation_ceiling_usd_m": 500
+  },
+  "final_rank_mapping": {
+    "_description": "Percentile of Final Score within the eligible (non-excluded) population.",
+    "bands": [
+      {
+        "band": 1,
+        "percentile_min": 95,
+        "percentile_max": 100,
+        "final_rank": 5
+      },
+      {
+        "band": 2,
+        "percentile_min": 85,
+        "percentile_max": 95,
+        "final_rank": 6
+      },
+      {
+        "band": 3,
+        "percentile_min": 70,
+        "percentile_max": 85,
+        "final_rank": 7
+      },
+      {
+        "band": 4,
+        "percentile_min": 50,
+        "percentile_max": 70,
+        "final_rank": 8
+      },
+      {
+        "band": 5,
+        "percentile_min": 30,
+        "percentile_max": 50,
+        "final_rank": 9
+      },
+      {
+        "band": 6,
+        "percentile_min": 15,
+        "percentile_max": 30,
+        "final_rank": 10
+      },
+      {
+        "band": 7,
+        "percentile_min": 0,
+        "percentile_max": 15,
+        "final_rank": 11,
+        "_note": "also catches hard exclusion and confirmed low fit"
+      }
+    ]
+  }
+}

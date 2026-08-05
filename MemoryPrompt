@@ -1,5 +1,5 @@
 
-I've uploaded my full Claude data export (ZIP of JSON conversation files, including project chats). I want you to reconstruct a comprehensive memory profile of me by mining this entire export — not a sample. If there's nothing uploaded perform this analysis with all the chat sessions in this claude account.
+I've uploaded my full Claude data export (ZIP of JSON conversation files, including project chats). I want you to reconstruct a comprehensive memory profile of me by mining this entire export — not a sample. If there's nothing uploaded, perform this analysis with what you can read in this claude account.
 
 Process:
 1. Unzip and inventory the files first (use code execution) — tell me how many conversations there are and the date range, so we both know the scope before you start.

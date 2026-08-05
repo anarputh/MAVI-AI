@@ -1,0 +1,58 @@
+# =============================================================================
+# ALLOWLIST .gitignore  —  read this before you edit it.
+#
+# Everything in this directory is ignored BY DEFAULT. Only the pipeline files
+# explicitly re-included below are tracked.
+#
+# Why: this folder is a live working directory. Company folders containing
+# confidential MIS workbooks, investor decks and finished investment memos get
+# dropped in here continuously. A denylist would need updating every time a new
+# company arrives, and one forgotten line leaks a data room. An allowlist fails
+# closed: a new company folder is ignored until someone deliberately adds it.
+#
+# DO NOT convert this to a denylist. If you need to track a new pipeline file,
+# add an explicit "!" line for it.
+# =============================================================================
+
+# Ignore everything at the repo root.
+/*
+
+# --- Re-include the pipeline: docs and the brief ---------------------------
+!/.gitignore
+!/README.md
+!/LICENSE
+!/CLAUDE.md
+!/_analysis-brief.md
+
+# --- Re-include the skill (directory by directory; git cannot re-include a
+#     file whose parent directory is still excluded) --------------------------
+!/.claude/
+/.claude/*
+!/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/workflow3-company-analysis/
+
+# --- Re-include the scheduled-task routine that drives this pipeline --------
+#     (lives on the machine at ~/.claude/scheduled-tasks/; mirrored here so it
+#      version-controls and migrates with the repo) ---------------------------
+!/.claude/scheduled-tasks/
+/.claude/scheduled-tasks/*
+!/.claude/scheduled-tasks/prelim-analysis-v2/
+
+# .claude/settings.local.json stays ignored on purpose: it is per-machine
+# permission state, not project configuration.
+
+# --- Noise inside the tracked skill directory ------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# --- OS / editor cruft -----------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+*.tmp
+.vscode/
+.idea/
